@@ -198,8 +198,17 @@ def get_all():
     resp = sb.table("ideas").select("*").order("created_date", desc=True).execute()
     rows = []
     for r in (resp.data or []):
-        try: r["feasibility_data"] = json.loads(r.get("feasibility_data") or "{}")
-        except: r["feasibility_data"] = {}
+        raw_feasibility = r.get("feasibility_data")
+        try:
+            if isinstance(raw_feasibility, dict):
+                feasibility = raw_feasibility
+            else:
+                feasibility = json.loads(raw_feasibility or "{}")
+                if isinstance(feasibility, str):
+                    feasibility = json.loads(feasibility or "{}")
+            r["feasibility_data"] = feasibility if isinstance(feasibility, dict) else {}
+        except (TypeError, ValueError):
+            r["feasibility_data"] = {}
         rows.append(r)
     return rows
 
@@ -1061,15 +1070,19 @@ def idea_hours(i):
             fd.get("new_process_time"), fd.get("new_process"), draft.get("new_process_time"),
             i.get("new_process_time"),
         ) if value not in (None, "")), None)
-        manual_savings = float(fd.get("manual") or fd.get("manual_effort") or fd.get("savings_per_occurrence") or i.get("manual") or 0)
         if baseline_raw is not None and newp_raw is not None:
             per_occurrence_savings = float(baseline_raw) - float(newp_raw)
-        elif manual_savings:
-            per_occurrence_savings = manual_savings
-        elif legacy_annual_saved not in (None, ""):
-            return float(legacy_annual_saved or 0)
         else:
-            return 0.0
+            try:
+                manual_savings = float(fd.get("manual") or fd.get("manual_effort") or fd.get("savings_per_occurrence") or i.get("manual") or 0)
+            except (TypeError, ValueError, OverflowError):
+                manual_savings = 0.0
+            if manual_savings:
+                per_occurrence_savings = manual_savings
+            elif legacy_annual_saved not in (None, ""):
+                return float(legacy_annual_saved or 0)
+            else:
+                return 0.0
 
         freq = fd.get("freq") or fd.get("frequency") or draft.get("freq") or i.get("freq") or i.get("frequency") or "Daily"
         freq_key = str(freq).strip().lower()
