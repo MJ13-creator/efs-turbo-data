@@ -1053,16 +1053,23 @@ def idea_hours(i):
     draft = fd.get("_draft", {}) or {}
     try:
         legacy_annual_saved = fd.get("annual_saved_hours") or fd.get("annual_saved") or fd.get("saved_hours") or i.get("annual_saved_hours")
-        # Prefer explicit baseline/new process times when available: savings per occurrence
-        baseline = float(fd.get("baseline_process_time") or fd.get("baseline") or draft.get("baseline_process_time") or i.get("baseline_process_time") or 0)
-        newp = float(fd.get("new_process_time") or fd.get("new_process") or draft.get("new_process_time") or i.get("new_process_time") or 0)
+        baseline_raw = next((value for value in (
+            fd.get("baseline_process_time"), fd.get("baseline"), draft.get("baseline_process_time"),
+            i.get("baseline_process_time"),
+        ) if value not in (None, "")), None)
+        newp_raw = next((value for value in (
+            fd.get("new_process_time"), fd.get("new_process"), draft.get("new_process_time"),
+            i.get("new_process_time"),
+        ) if value not in (None, "")), None)
         manual_savings = float(fd.get("manual") or fd.get("manual_effort") or fd.get("savings_per_occurrence") or i.get("manual") or 0)
-        if legacy_annual_saved not in (None, "") and not (baseline or manual_savings):
-            return float(legacy_annual_saved or 0)
-        if baseline and baseline > newp:
-            per_occurrence_savings = baseline - newp
-        else:
+        if baseline_raw is not None and newp_raw is not None:
+            per_occurrence_savings = float(baseline_raw) - float(newp_raw)
+        elif manual_savings:
             per_occurrence_savings = manual_savings
+        elif legacy_annual_saved not in (None, ""):
+            return float(legacy_annual_saved or 0)
+        else:
+            return 0.0
 
         freq = fd.get("freq") or fd.get("frequency") or draft.get("freq") or i.get("freq") or i.get("frequency") or "Daily"
         freq_key = str(freq).strip().lower()
@@ -1083,25 +1090,36 @@ def idea_savings_per_occurrence(i):
         newp = float(newp_raw) if newp_raw not in (None, "") else None
     except (TypeError, ValueError, OverflowError):
         newp = None
-    if baseline is not None and newp is not None and baseline > newp:
+    if baseline is not None and newp is not None:
         return baseline - newp
     try:
         return float(fd.get("manual", 0) or 0)
     except (TypeError, ValueError, OverflowError):
         return 0.0
 
-def idea_roi(i):
-    """Return the recalculated Automation ROI percentage."""
+def idea_automation_effort(i):
     fd = i.get("feasibility_data",{}) or {}
     draft = fd.get("_draft", {}) or {}
     try:
-        eng_ef = float(fd.get("eng") or fd.get("automation_effort") or fd.get("effort_hours") or draft.get("eng") or i.get("automation_effort") or i.get("eng") or 0)
+        return float(fd.get("eng") or fd.get("automation_effort") or fd.get("effort_hours") or draft.get("eng") or i.get("automation_effort") or i.get("eng") or 0)
     except:
-        eng_ef = 0.0
+        return 0.0
+
+def idea_roi(i):
+    """Return the recalculated Automation ROI percentage."""
+    eng_ef = idea_automation_effort(i)
     if not eng_ef:
         return 0.0
     annual_saved = idea_hours(i)
     return round(((annual_saved - eng_ef) / eng_ef) * 100, 2)
+
+def total_idea_roi(ideas):
+    roi_ideas = [i for i in ideas if idea_automation_effort(i) > 0]
+    total_effort = sum(idea_automation_effort(i) for i in roi_ideas)
+    if not total_effort:
+        return 0.0
+    total_annual_saved = sum(idea_hours(i) for i in roi_ideas)
+    return round(((total_annual_saved - total_effort) / total_effort) * 100, 2)
 
 def kpi_card(value, label, color, sub="", icon=""):
     """Legacy small KPI card — kept for Automation Category Breakdown mini-cards."""
@@ -1229,7 +1247,7 @@ def premium_kpi_card(value, label, color, color2="", sub="", illustration="total
                 unsafe_allow_html=True)
 
 
-def _render_kpi_row(total, completed, completed_pct, cust_hrs, int_hrs, cust_roi, int_roi, occurrence_savings):
+def _render_kpi_row(total, completed, completed_pct, annual_saved, roi):
     """Render the KPI cards as a single self-contained HTML iframe component.
 
     Streamlit's st.markdown does not execute <script>, so the animated counters
@@ -1247,18 +1265,14 @@ def _render_kpi_row(total, completed, completed_pct, cust_hrs, int_hrs, cust_roi
                             f"{completed_pct}% completion", "trophy",
                             count=completed, count_format="plain", uid="b",
                             spark="M0,24 C10,22 16,16 24,18 C32,20 38,12 48,14 C58,16 64,10 74,12 C82,13 90,8 100,9")
-        + _premium_kpi_html(f"{cust_hrs+int_hrs:,.0f}", "Saved Hours",
+        + _premium_kpi_html(f"{annual_saved:,.2f}", "Total Annual Hours Saved",
                             "#14b8a6", "#2dd4bf", "Hours saved per year", "clock",
-                            count=cust_hrs+int_hrs, count_format="comma", uid="c",
+                            count=annual_saved, count_format="decimal", uid="c",
                             spark="M0,20 C10,18 16,22 26,18 C36,14 44,16 54,12 C64,8 72,10 82,7 C90,5 96,6 100,4")
-        + _premium_kpi_html(f"{cust_roi+int_roi:,.2f}%", "ROI %", "#c2410c", "#f97316",
+        + _premium_kpi_html(f"{roi:,.2f}%", "Automation ROI (%)", "#c2410c", "#f97316",
                             "Return on investment", "growth",
-                            count=cust_roi+int_roi, count_format="percent", uid="d",
+                            count=roi, count_format="percent", uid="d",
                             spark="M0,26 C10,24 18,20 28,22 C38,24 46,16 56,18 C66,20 74,12 84,14 C92,15 97,10 100,8")
-        + _premium_kpi_html(f"{occurrence_savings:,.2f}", "Saved Hours / Occurrence",
-                            "#6366f1", "#818cf8", "Combined savings per occurrence", "clock",
-                            count=occurrence_savings, count_format="decimal", uid="e",
-                            spark="M0,22 C12,18 18,20 28,16 C38,12 46,16 56,11 C66,9 74,13 84,7 C92,5 97,9 100,4")
         + '</div>'
     )
     css = """
@@ -2253,10 +2267,7 @@ def page_feasibility():
                     ac_idx = AUTO_CATS.index(draft["automation_category"]) if draft.get("automation_category") in AUTO_CATS else 0
                     auto_cat = st.selectbox("Automation Category *", AUTO_CATS, index=ac_idx, key=f"ac_{idea['id']}")
                 comments = st.text_area("Comments / Observations", value=draft.get("comments", ""), key=f"co_{idea['id']}")
-                # Compute per-occurrence savings: baseline - new process time
-                per_occurrence = 0.0
-                if baseline and baseline > newp:
-                    per_occurrence = baseline - newp
+                per_occurrence = baseline - newp
                 annual_saved = per_occurrence * FREQ_MULT.get(freq, FREQ_MULT["Daily"])
                 roi = round(((annual_saved - eng_ef) / eng_ef * 100) if eng_ef else 0.0, 2)
                 st.info(f"📈 Computed ROI: **{roi}%**  —  Savings per occurrence: {per_occurrence} hrs  —  Annual saved hrs: {annual_saved:,.1f}")
@@ -2515,15 +2526,11 @@ def page_dashboard():
     def cnt_cat(cat):  return len([i for i in ideas if i.get("category")==cat])
     def cnt_cat_ac(cat,ac): return len([i for i in ideas if i.get("category")==cat and i.get("automation_category")==ac])
     def cnt_ac(ac):    return len([i for i in ideas if i.get("automation_category")==ac])
-    def hrs_cat(cat):  return round(sum(idea_hours(i) for i in ideas if i.get("category")==cat),1)
-    def roi_cat(cat):  return round(sum(idea_roi(i) for i in ideas if i.get("category")==cat),2)
     def roi_ac(ac):    return round(sum(idea_roi(i) for i in ideas if i.get("automation_category")==ac),2)
 
     total     = len(ideas)
-    cust_hrs  = hrs_cat("Customer Requirement")
-    int_hrs   = hrs_cat("Internal")
-    cust_roi  = roi_cat("Customer Requirement")
-    int_roi   = roi_cat("Internal")
+    total_annual_saved = sum(idea_hours(i) for i in ideas)
+    dashboard_roi = total_idea_roi(ideas)
     cust_cnt  = cnt_cat("Customer Requirement")
     int_cnt   = cnt_cat("Internal")
     completed = cnt("Completed")
@@ -2538,8 +2545,7 @@ def page_dashboard():
         # No st.container(border=True) here on purpose — that bordered
         # container was the source of the visible black outline around the
         # KPI cards; the cards already carry their own soft glass shadow.
-        occurrence_savings = round(sum(idea_savings_per_occurrence(i) for i in ideas), 2)
-        _render_kpi_row(total, completed, completed_pct, cust_hrs, int_hrs, cust_roi, int_roi, occurrence_savings)
+        _render_kpi_row(total, completed, completed_pct, total_annual_saved, dashboard_roi)
 
         # ── AUTOMATION & AI CATEGORY BREAKDOWN (pulled up right under the
         #    KPI row now that the bordered-container gap is gone) ──────────
