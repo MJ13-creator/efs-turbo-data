@@ -1134,6 +1134,12 @@ def total_idea_roi(ideas):
     total_annual_saved = sum(idea_hours(i) for i in roi_ideas)
     return round(((total_annual_saved - total_effort) / total_effort) * 100, 2)
 
+def average_completed_roi(ideas):
+    completed_count = sum(i.get("status") == "Completed" for i in ideas)
+    if not completed_count:
+        return 0.0
+    return round(total_idea_roi(ideas) / completed_count, 2)
+
 def kpi_card(value, label, color, sub="", icon=""):
     """Legacy small KPI card — kept for Automation Category Breakdown mini-cards."""
     st.markdown(f"""
@@ -2543,7 +2549,7 @@ def page_dashboard():
 
     total     = len(ideas)
     total_annual_saved = sum(idea_hours(i) for i in ideas)
-    dashboard_roi = total_idea_roi(ideas)
+    dashboard_roi = average_completed_roi(ideas)
     cust_cnt  = cnt_cat("Customer Requirement")
     int_cnt   = cnt_cat("Internal")
     completed = cnt("Completed")
