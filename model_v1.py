@@ -1288,7 +1288,7 @@ def _render_kpi_row(total, completed, completed_pct, annual_saved, roi):
                             "#14b8a6", "#2dd4bf", "Hours saved per year", "clock",
                             count=annual_saved, count_format="decimal", uid="c",
                             spark="M0,20 C10,18 16,22 26,18 C36,14 44,16 54,12 C64,8 72,10 82,7 C90,5 96,6 100,4")
-        + _premium_kpi_html(f"{roi:,.2f}%", "Automation ROI (%)", "#c2410c", "#f97316",
+        + _premium_kpi_html(f"{roi:,.2f}%", "Automation ROI (%)-Average", "#c2410c", "#f97316",
                             "Return on investment", "growth",
                             count=roi, count_format="percent", uid="d",
                             spark="M0,26 C10,24 18,20 28,22 C38,24 46,16 56,18 C66,20 74,12 84,14 C92,15 97,10 100,8")
