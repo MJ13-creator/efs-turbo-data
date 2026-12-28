@@ -85,11 +85,9 @@ STATUS_ICONS = {
     "UAT":"🧪","Completed":"✅","Hold/Park":"⏸","Rejected":"❌"
 }
 
+# One constant Super Charged theme for every user, page and device.
 THEMES = {
-    "ALTEN Red & Blue":   {"primary":"#E30613","secondary":"#00AEEF","bg":"#f5f6fa","sidebar":"#f1f5f9"},
-    "Ocean Blue":         {"primary":"#1a4fad","secondary":"#0ea5e9","bg":"#f0f4ff","sidebar":"#f1f5f9"},
-    "Forest Green":       {"primary":"#059669","secondary":"#0d9488","bg":"#f0fdf4","sidebar":"#f1f5f9"},
-    "Purple Haze":        {"primary":"#7c3aed","secondary":"#a855f7","bg":"#faf5ff","sidebar":"#f1f5f9"},
+    "Super Charged": {"primary":"#C8102E","secondary":"#075985","bg":"#f4f6fc","sidebar":"#0b1230"},
 }
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -535,7 +533,7 @@ From        : {from_name or '-'}
 # ══════════════════════════════════════════════════════════════════════════════
 def render_support_bar():
     st.markdown(
-        f'<p style="font-size:11px;color:#94a3b8;margin-top:-10px;margin-bottom:10px;'
+        f'<p style="font-size:11px;color:#475569;margin-top:-10px;margin-bottom:10px;'
         f'margin-left:57px;padding-left:0;">'
         f'For any queries, reach out to <b>{SUPPORT_NAME}</b> — '
         f'<a href="mailto:{SUPPORT_EMAIL}" style="color:#00AEEF;">{SUPPORT_EMAIL}</a></p>',
@@ -545,7 +543,7 @@ def render_support_bar():
 def render_copyright():
     st.markdown("---")
     st.markdown(
-        '<p style="text-align:center;font-size:11px;color:#94a3b8;padding:4px 0 8px;">'
+        '<p style="text-align:center;font-size:11px;color:#475569;padding:4px 0 8px;">'
         '© 2027 ALTEN Engineering Services. All rights reserved. '
         'Super Charged Turbodrive is an internal tool developed and maintained by ALTEN India.'
         '</p>',
@@ -576,6 +574,33 @@ BRAND_CSS = """
 .sct-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:6px;}
 .sct-pill{background:#101c4a;color:#ffffff;border-radius:20px;padding:6px 16px;font-size:12px;
   font-weight:700;font-style:italic;border-bottom:3px solid #FFB000;}
+/* ── Constant Super Charged skin (comes last so it wins) ── */
+[data-testid="stDecoration"]{height:4px !important;}
+.sct-header{background:linear-gradient(120deg,#0b1230 0%,#14245c 70%,#2a0f45 100%);border-radius:14px;
+  padding:12px 18px;border-bottom:4px solid #FFB000;box-shadow:0 8px 22px rgba(11,18,48,.22);margin-bottom:14px;}
+.sct-header img{background:#ffffff;border-radius:8px;padding:4px 8px;}
+.sct-header .sct-title{color:#ffffff !important;font-size:24px;font-weight:800;}
+.sct-header .sct-pill{background:#FFB000;color:#0b1228 !important;border-bottom:0;}
+h1,h2,h3{font-style:italic;}
+h2{color:#C8102E !important;} h3{color:#075985 !important;}
+[data-testid="stSidebar"]{border-right:4px solid #FFB000 !important;}
+[data-testid="stSidebar"] *{color:#eef2ff !important;}
+[data-testid="stSidebar"] hr{border-color:rgba(255,255,255,.18) !important;}
+[data-testid="stSidebar"] .stRadio label{width:100%;}
+[data-testid="stSidebar"] .stRadio label:hover{background:rgba(255,255,255,.12) !important;}
+[data-testid="stSidebar"] .stRadio label:has(input:checked){background:linear-gradient(90deg,#C8102E,#7a1450) !important;}
+[data-testid="stSidebar"] .stRadio label:has(input:checked) *{color:#ffffff !important;font-weight:700;}
+[data-testid="stSidebar"] div.stButton button, [data-testid="stSidebar"] div.stButton button *{color:#0b1228 !important;}
+.stFormSubmitButton button, .stButton button[kind="primary"]{
+  background:linear-gradient(90deg,#C8102E,#7a1450) !important;border-color:#C8102E !important;}
+.stFormSubmitButton button *, .stButton button[kind="primary"] *{color:#ffffff !important;}
+.stFormSubmitButton button:hover{filter:brightness(1.12);}
+div[data-testid="stForm"]{border:1px solid #d5dbeb !important;border-top:4px solid #C8102E !important;
+  box-shadow:0 6px 20px rgba(11,18,48,.08);}
+[data-testid="stExpander"] details{background:#ffffff;border:1px solid #d5dbeb;border-radius:10px;}
+input::placeholder, textarea::placeholder{color:#5b6478 !important;opacity:1 !important;}
+[data-baseweb="select"] *, [data-baseweb="popover"] li *{color:#0b1228;}
+[data-baseweb="tag"], [data-baseweb="tag"] *{color:#ffffff !important;}
 """
 
 def brand_lockup(compact: bool = False) -> str:
@@ -594,7 +619,7 @@ def page_header(title: str):
     <div class="sct-header">
       <div style="display:flex;align-items:center;gap:12px;">
       <img src="{ALTEN_LOGO_URL}" style="height:45px;object-fit:contain;" alt="ALTEN"/>
-      <span style="font-size:24px;font-weight:800;color:#E30613;letter-spacing:0.5px;">
+      <span class="sct-title">
          {title}
       </span>
       </div>
@@ -605,8 +630,21 @@ def page_header(title: str):
 # ══════════════════════════════════════════════════════════════════════════════
 #  THEME / CSS INJECTION  (no forced page-bg override on any page)
 # ══════════════════════════════════════════════════════════════════════════════
+def force_light_theme():
+    """Keep Streamlit's own widgets and tables light, whatever the user picked.
+    .streamlit/config.toml does this cleanly; this is the fallback without it."""
+    wanted = {
+        "theme.base": "light", "theme.primaryColor": "#C8102E",
+        "theme.backgroundColor": "#f4f6fc", "theme.secondaryBackgroundColor": "#ffffff",
+        "theme.textColor": "#0b1228", "client.toolbarMode": "minimal",
+    }
+    if any(st.get_option(k) != v for k, v in wanted.items()):
+        for k, v in wanted.items():
+            st._config.set_option(k, v)
+        st.rerun()
+
 def apply_theme(theme_name):
-    t = THEMES.get(theme_name, THEMES["ALTEN Red & Blue"])
+    t = THEMES["Super Charged"]
     text_color = "#020202"
     surface = "#ffffff"
     st.markdown(f"""
@@ -813,7 +851,7 @@ def apply_theme(theme_name):
     }}
     .kpi-val{{font-size:clamp(20px,2vw,28px);font-weight:800;}}
     .kpi-lbl{{font-size:clamp(9px,0.85vw,11px);color:#64748b;font-weight:500;margin-top:2px;}}
-    .kpi-sub{{font-size:clamp(8px,0.75vw,10px);color:#94a3b8;margin-top:3px;}}
+    .kpi-sub{{font-size:clamp(8px,0.75vw,10px);color:#5b6478;margin-top:3px;}}
     .idea-card{{
         background:{surface};border-radius:12px;padding:14px 16px;
         border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:10px;
@@ -908,7 +946,7 @@ def apply_theme(theme_name):
     .kpi-v2-content{{flex:1;min-width:0;position:relative;z-index:1;}}
     .kpi-v2-value{{font-size:clamp(24px,2.4vw,32px);font-weight:800;line-height:1.1;}}
     .kpi-v2-label{{font-size:clamp(9px,0.85vw,11px);color:#475569;font-weight:700;margin-top:2px;letter-spacing:.2px;}}
-    .kpi-v2-sub{{font-size:clamp(8px,0.7vw,9.5px);color:#7c8aa0;margin-top:3px;line-height:1.4;}}
+    .kpi-v2-sub{{font-size:clamp(8px,0.7vw,9.5px);color:#526079;margin-top:3px;line-height:1.4;}}
 
     /* ── KPI Icon Animations (GPU-friendly, subtle, enterprise) ────────── */
     /* 1. Total Ideas — bulb dim/bright with soft glowing halo */
@@ -1433,7 +1471,7 @@ def _render_kpi_row(total, completed, completed_pct, annual_saved, roi):
     .kpi-v2-content{flex:1;min-width:0;position:relative;z-index:1;}
     .kpi-v2-value{font-size:clamp(24px,2.4vw,32px);font-weight:800;line-height:1.1;}
     .kpi-v2-label{font-size:clamp(9px,0.85vw,11px);color:#475569;font-weight:700;margin-top:2px;letter-spacing:.2px;}
-    .kpi-v2-sub{font-size:clamp(8px,0.7vw,9.5px);color:#7c8aa0;margin-top:3px;line-height:1.4;}
+    .kpi-v2-sub{font-size:clamp(8px,0.7vw,9.5px);color:#526079;margin-top:3px;line-height:1.4;}
     /* mini sparkline — bottom-right, low visual weight, no axes/labels */
     .kpi-spark{position:absolute;right:10px;bottom:8px;width:64px;height:24px;pointer-events:none;z-index:1;opacity:.6;transition:opacity .3s ease;}
 
@@ -1754,8 +1792,8 @@ def _render_kanban_nesting_ui(ideas):
 #  PAGE: LOGIN
 # ══════════════════════════════════════════════════════════════════════════════
 def page_login():
-    t = THEMES.get(ss("theme","ALTEN Red & Blue"), THEMES["ALTEN Red & Blue"])
-    surface = "#CACDE3"
+    t = THEMES.get("Super Charged", THEMES["Super Charged"])
+    surface = "#ffffff"
 
     if ss("_session_expired"):
         st.warning("⚠️ Session expired due to 5 minutes of inactivity. Please login again.")
@@ -1803,7 +1841,7 @@ def page_login():
                 st.session_state["_page_override"] = "register"; st.rerun()
 
         st.markdown(
-            f'<p style="font-size:clamp(9px,0.8vw,10px);text-align:center;color:#94a3b8;margin-top:6px;">'
+            f'<p style="font-size:clamp(9px,0.8vw,10px);text-align:center;color:#475569;margin-top:6px;">'
             f'For queries: <a href="mailto:{SUPPORT_EMAIL}" style="color:#00AEEF;">'
             f'{SUPPORT_NAME} — {SUPPORT_EMAIL}</a></p>',
             unsafe_allow_html=True
@@ -5035,9 +5073,8 @@ def main():
     st.set_page_config(page_title=APP_NAME, page_icon="⚡", layout="wide",
                        initial_sidebar_state="expanded")
     init_db()
-    if "theme" not in st.session_state:
-        st.session_state["theme"] = "ALTEN Red & Blue"
-    apply_theme(ss("theme"))
+    force_light_theme()
+    apply_theme("Super Charged")
 
     override = ss("_page_override")
     if override == "register":    page_register(); return
@@ -5049,14 +5086,14 @@ def main():
     enforce_session_timeout()
     touch_activity()
 
-    t = THEMES.get(ss("theme"), THEMES["ALTEN Red & Blue"])
+    t = THEMES.get("Super Charged", THEMES["Super Charged"])
     with st.sidebar:
         st.markdown(f"""
         <div style="text-align:center;padding:10px 0 6px;">
           {brand_lockup(compact=True)}
                     <div style="color:#64748b;font-size:10px;margin-top:2px;">Automation Workflow</div>
                     <div style="margin-top:8px;line-height:1.35;">
-                        <div style="font-size:13px;font-weight:700;color:#0f172a;">{ss('name','')}</div>
+                        <div style="font-size:13px;font-weight:700;color:#ffffff;">{ss('name','')}</div>
                         <div style="font-size:11px;color:#64748b;">{ss('role','')}</div>
                     </div>
         </div>""", unsafe_allow_html=True)
