@@ -87,7 +87,7 @@ STATUS_ICONS = {
 
 # One constant Super Charged theme for every user, page and device.
 THEMES = {
-    "Super Charged": {"primary":"#C8102E","secondary":"#075985","bg":"#f4f6fc","sidebar":"#0b1230"},
+    "Super Charged": {"primary":"#8b5cf6","secondary":"#22d3ee","bg":"#090b1a","sidebar":"#0d1028"},
 }
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -533,7 +533,7 @@ From        : {from_name or '-'}
 # ══════════════════════════════════════════════════════════════════════════════
 def render_support_bar():
     st.markdown(
-        f'<p style="font-size:11px;color:#475569;margin-top:-10px;margin-bottom:10px;'
+        f'<p style="font-size:11px;color:#aab4d8;margin-top:-10px;margin-bottom:10px;'
         f'margin-left:57px;padding-left:0;">'
         f'For any queries, reach out to <b>{SUPPORT_NAME}</b> — '
         f'<a href="mailto:{SUPPORT_EMAIL}" style="color:#00AEEF;">{SUPPORT_EMAIL}</a></p>',
@@ -543,7 +543,7 @@ def render_support_bar():
 def render_copyright():
     st.markdown("---")
     st.markdown(
-        '<p style="text-align:center;font-size:11px;color:#475569;padding:4px 0 8px;">'
+        '<p style="text-align:center;font-size:11px;color:#aab4d8;padding:4px 0 8px;">'
         '© 2027 ALTEN Engineering Services. All rights reserved. '
         'Super Charged Turbodrive is an internal tool developed and maintained by ALTEN India.'
         '</p>',
@@ -580,7 +580,7 @@ BRAND_CSS = """
   padding:12px 18px;border-bottom:4px solid #FFB000;box-shadow:0 8px 22px rgba(11,18,48,.22);margin-bottom:14px;}
 .sct-header img{background:#ffffff;border-radius:8px;padding:4px 8px;}
 .sct-header .sct-title{color:#ffffff !important;font-size:24px;font-weight:800;}
-.sct-header .sct-pill{background:#FFB000;color:#0b1228 !important;border-bottom:0;}
+.sct-header .sct-pill{background:#FFB000;color:#e8ecff !important;border-bottom:0;}
 h1,h2,h3{font-style:italic;}
 h2{color:#C8102E !important;} h3{color:#075985 !important;}
 [data-testid="stSidebar"]{border-right:4px solid #FFB000 !important;}
@@ -590,17 +590,72 @@ h2{color:#C8102E !important;} h3{color:#075985 !important;}
 [data-testid="stSidebar"] .stRadio label:hover{background:rgba(255,255,255,.12) !important;}
 [data-testid="stSidebar"] .stRadio label:has(input:checked){background:linear-gradient(90deg,#C8102E,#7a1450) !important;}
 [data-testid="stSidebar"] .stRadio label:has(input:checked) *{color:#ffffff !important;font-weight:700;}
-[data-testid="stSidebar"] div.stButton button, [data-testid="stSidebar"] div.stButton button *{color:#0b1228 !important;}
+[data-testid="stSidebar"] div.stButton button, [data-testid="stSidebar"] div.stButton button *{color:#e8ecff !important;}
 .stFormSubmitButton button, .stButton button[kind="primary"]{
   background:linear-gradient(90deg,#C8102E,#7a1450) !important;border-color:#C8102E !important;}
 .stFormSubmitButton button *, .stButton button[kind="primary"] *{color:#ffffff !important;}
 .stFormSubmitButton button:hover{filter:brightness(1.12);}
-div[data-testid="stForm"]{border:1px solid #d5dbeb !important;border-top:4px solid #C8102E !important;
+div[data-testid="stForm"]{border:1px solid #333c6b !important;border-top:4px solid #C8102E !important;
   box-shadow:0 6px 20px rgba(11,18,48,.08);}
-[data-testid="stExpander"] details{background:#ffffff;border:1px solid #d5dbeb;border-radius:10px;}
-input::placeholder, textarea::placeholder{color:#5b6478 !important;opacity:1 !important;}
-[data-baseweb="select"] *, [data-baseweb="popover"] li *{color:#0b1228;}
+[data-testid="stExpander"] details{background:#151a36;border:1px solid #333c6b;border-radius:10px;}
+input::placeholder, textarea::placeholder{color:#aab4d8 !important;opacity:1 !important;}
+[data-baseweb="select"] *, [data-baseweb="popover"] li *{color:#e8ecff;}
 [data-baseweb="tag"], [data-baseweb="tag"] *{color:#ffffff !important;}
+/* ── RootCause AI look ── */
+html body [data-testid="stApp"]{background:radial-gradient(circle at 10% 0,#3b1d7a,transparent 45%),
+  radial-gradient(circle at 90% 20%,#064e6b,transparent 45%),#090b1a !important;background-attachment:fixed !important;
+  font-family:"Segoe UI",sans-serif !important;}
+[data-testid="stAppViewContainer"],[data-testid="stMainBlockContainer"],[data-testid="stBottomBlockContainer"]{background:transparent !important;}
+@keyframes sct-flow{to{background-position:300%;}}
+@keyframes sct-up{from{opacity:0;transform:translateY(16px);}}
+@keyframes sct-spin{to{transform:rotate(360deg);}}
+[data-testid="stMainBlockContainer"]{animation:sct-up .5s;}
+.sct-header{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:18px;backdrop-filter:blur(12px);}
+.sct-header .sct-title, .sct-brand div.sct-name, [data-testid="stSidebar"] .sct-brand div.sct-name{
+  background:linear-gradient(90deg,#22d3ee,#8b5cf6,#f472b6,#22d3ee);background-size:300%;
+  -webkit-background-clip:text;background-clip:text;color:transparent !important;text-shadow:none;animation:sct-flow 6s linear infinite;}
+.sct-header .sct-title{font-size:clamp(28px,3.2vw,42px);}
+.sct-header .sct-pill{background:linear-gradient(90deg,#8b5cf6,#0891b2);color:#ffffff !important;}
+.sct-brand{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);}
+.sct-brand::after{background:linear-gradient(90deg,#22d3ee,#8b5cf6,#f472b6,#22d3ee,#8b5cf6,#f472b6,#22d3ee);}
+h2{color:#f472b6 !important;} h3{color:#22d3ee !important;}
+div[data-testid="stForm"],[data-testid="stExpander"] details,.idea-card,.kpi-card,.filter-bar{
+  background:rgba(255,255,255,.05) !important;border:1px solid rgba(255,255,255,.12) !important;
+  border-radius:18px !important;backdrop-filter:blur(12px);}
+.stButton button,.stDownloadButton button,.stFormSubmitButton button{
+  border-radius:99px !important;background:rgba(255,255,255,.05) !important;border:1px solid rgba(255,255,255,.14) !important;}
+.stButton button:hover,.stDownloadButton button:hover,.stFormSubmitButton button:hover{
+  transform:translateY(-2px);box-shadow:0 6px 24px rgba(139,92,246,.4) !important;}
+.stFormSubmitButton button,.stButton button[kind="primary"]{background:linear-gradient(90deg,#8b5cf6,#0891b2) !important;border:0 !important;}
+[data-baseweb="input"],[data-baseweb="base-input"],[data-baseweb="textarea"],[data-baseweb="select"] > div,
+[data-testid="stTextInput"] input,[data-testid="stTextArea"] textarea,[data-testid="stNumberInput"] input,[data-testid="stDateInput"] input{
+  background-color:rgba(0,0,0,.38) !important;color:#e8ecff !important;border-radius:10px !important;}
+input::placeholder,textarea::placeholder{color:#8f9bc4 !important;}
+[data-baseweb="popover"] ul,[data-baseweb="popover"] li,[data-baseweb="menu"]{background-color:#151a36 !important;}
+[data-baseweb="select"] *,[data-baseweb="popover"] li *{color:#e8ecff;}
+[data-baseweb="popover"] li:hover{background-color:#2a2f63 !important;}
+div[data-testid="stDialog"] [role="dialog"]{background:#11142e !important;}
+div[data-testid="stDialog"] *{background-color:transparent;}
+[data-testid="stSegmentedControl"] button{border-radius:99px !important;}
+[data-testid="stSegmentedControl"] button[kind="segmented_controlActive"]{background:linear-gradient(90deg,#8b5cf6,#0891b2) !important;}
+[data-testid="stSegmentedControl"] button[kind="segmented_controlActive"] *{color:#ffffff !important;}
+[data-testid="stSidebar"]{border-right:1px solid rgba(255,255,255,.12) !important;}
+[data-testid="stSidebar"] .stRadio label{border:1px solid rgba(255,255,255,.12);border-radius:99px !important;
+  padding:8px 16px !important;margin-bottom:4px;background:rgba(255,255,255,.05);transition:.2s;}
+[data-testid="stSidebar"] .stRadio label > div:first-child:not(:only-child){display:none;}
+[data-testid="stSidebar"] .stRadio label:has(input:checked){background:linear-gradient(90deg,#8b5cf6,#0891b2) !important;border-color:transparent;}
+[data-testid="stSidebar"] div.stButton button *{color:#e8ecff !important;}
+[data-testid="stSpinner"] i,[data-testid="stSpinner"] svg{width:44px !important;height:44px !important;border:0 !important;border-radius:50% !important;
+  background:conic-gradient(#22d3ee,#8b5cf6,#f472b6,#22d3ee) !important;box-shadow:0 0 36px #8b5cf6;animation:sct-spin 1.2s linear infinite;}
+@media (prefers-reduced-motion:reduce){[data-testid="stMainBlockContainer"],.sct-header .sct-title,.sct-brand div.sct-name{animation:none !important;}}
+"""
+
+SORT_STYLE = """
+.sortable-component{background:transparent;}
+.sortable-container{background:#151a36;border:1px solid #333c6b;border-radius:14px;}
+.sortable-container-header{background:#232a55;color:#e8ecff;border-radius:14px 14px 0 0;}
+.sortable-container-body{background:#151a36;}
+.sortable-item,.sortable-item:hover{background:linear-gradient(90deg,#8b5cf6,#0891b2);color:#ffffff;border-radius:99px;}
 """
 
 def brand_lockup(compact: bool = False) -> str:
@@ -615,13 +670,15 @@ def brand_lockup(compact: bool = False) -> str:
     )
 
 def page_header(title: str):
+    # keep the emoji outside the gradient text, or it shows as a solid block
+    text, _, icon = title.rpartition(" ")
+    if not text or icon.isascii():
+        text, icon = title, ""
     st.markdown(f"""
     <div class="sct-header">
       <div style="display:flex;align-items:center;gap:12px;">
       <img src="{ALTEN_LOGO_URL}" style="height:45px;object-fit:contain;" alt="ALTEN"/>
-      <span class="sct-title">
-         {title}
-      </span>
+      <span class="sct-title">{text}</span><span style="font-size:30px;">{icon}</span>
       </div>
       <span class="sct-pill">⚡ {APP_NAME}</span>
     </div>""", unsafe_allow_html=True)
@@ -630,13 +687,13 @@ def page_header(title: str):
 # ══════════════════════════════════════════════════════════════════════════════
 #  THEME / CSS INJECTION  (no forced page-bg override on any page)
 # ══════════════════════════════════════════════════════════════════════════════
-def force_light_theme():
-    """Keep Streamlit's own widgets and tables light, whatever the user picked.
+def force_dark_theme():
+    """Keep Streamlit's own widgets and tables dark, whatever the user picked.
     .streamlit/config.toml does this cleanly; this is the fallback without it."""
     wanted = {
-        "theme.base": "light", "theme.primaryColor": "#C8102E",
-        "theme.backgroundColor": "#f4f6fc", "theme.secondaryBackgroundColor": "#ffffff",
-        "theme.textColor": "#0b1228", "client.toolbarMode": "minimal",
+        "theme.base": "dark", "theme.primaryColor": "#8b5cf6",
+        "theme.backgroundColor": "#090b1a", "theme.secondaryBackgroundColor": "#151a36",
+        "theme.textColor": "#e8ecff", "client.toolbarMode": "minimal",
     }
     if any(st.get_option(k) != v for k, v in wanted.items()):
         for k, v in wanted.items():
@@ -645,8 +702,8 @@ def force_light_theme():
 
 def apply_theme(theme_name):
     t = THEMES["Super Charged"]
-    text_color = "#020202"
-    surface = "#ffffff"
+    text_color = "#e8ecff"
+    surface = "#151a36"
     st.markdown(f"""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -672,21 +729,21 @@ def apply_theme(theme_name):
     /* Any modal/dialog/popover (BaseWeb-based) stays light no matter what */
     div[data-baseweb="modal"], div[data-baseweb="modal"] *,
     div[data-testid="stDialog"], div[data-testid="stDialog"] *{{
-        background-color:#ffffff !important;color:{text_color} !important;
+        background-color:#151a36 !important;color:{text_color} !important;
     }}
-    ::-webkit-scrollbar{{background:#f1f5f9;}}
-    ::-webkit-scrollbar-thumb{{background:#cbd5e1;border-radius:8px;}}
-    [data-testid="stSidebar"]{{background:{t['sidebar']} !important;border-right:1px solid #e2e8f0;}}
-    [data-testid="stSidebar"] *{{color:#0f172a !important;}}
+    ::-webkit-scrollbar{{background:#151a36;}}
+    ::-webkit-scrollbar-thumb{{background:#333c6b;border-radius:8px;}}
+    [data-testid="stSidebar"]{{background:{t['sidebar']} !important;border-right:1px solid #333c6b;}}
+    [data-testid="stSidebar"] *{{color:#e8ecff !important;}}
     [data-testid="stSidebar"] .stRadio label{{
         font-size:clamp(11px,1vw,14px);padding:6px 10px;border-radius:8px;
         transition:background .15s;cursor:pointer;
     }}
     [data-testid="stSidebar"] .stRadio label:hover{{background:rgba(0,0,0,.05);}}
     [data-baseweb="popover"] [data-baseweb="menu"],
-    [data-baseweb="popover"] ul[role="listbox"]{{background-color:#ffffff !important;}}
+    [data-baseweb="popover"] ul[role="listbox"]{{background-color:#151a36 !important;}}
     [data-baseweb="menu"] li,
-    ul[role="listbox"] li{{background-color:#ffffff !important;color:#0f172a !important;}}
+    ul[role="listbox"] li{{background-color:#151a36 !important;color:#e8ecff !important;}}
 
     /* ── Force readable text for native Streamlit chrome on every theme ──
        Streamlit's own widgets (labels, captions, metrics, alerts, tabs,
@@ -732,8 +789,8 @@ def apply_theme(theme_name):
     :root{{
         --ds-radius:8px;
         --ds-height:40px;
-        --ds-border:1.5px solid #cbd5e1;
-        --ds-border-color:#cbd5e1;
+        --ds-border:1.5px solid #333c6b;
+        --ds-border-color:#333c6b;
         --ds-font:'Inter',sans-serif;
         --ds-font-size:13px;
         --ds-font-weight:600;
@@ -743,7 +800,7 @@ def apply_theme(theme_name):
     }}
     /* Buttons — Logout button's own look, now the base for every button */
     .stButton>button, .stFormSubmitButton>button, .stDownloadButton>button{{
-        background:#ffffff !important;color:#0f172a !important;
+        background:#151a36 !important;color:#e8ecff !important;
         border:var(--ds-border) !important;border-radius:var(--ds-radius) !important;
         min-height:var(--ds-height) !important;
         font-family:var(--ds-font) !important;font-size:var(--ds-font-size) !important;font-weight:var(--ds-font-weight) !important;
@@ -752,13 +809,13 @@ def apply_theme(theme_name):
     }}
     .stButton>button:hover, .stFormSubmitButton>button:hover, .stDownloadButton>button:hover{{
         border-color:{t['primary']} !important;box-shadow:var(--ds-shadow-hover) !important;
-        background:#ffffff !important;color:#0f172a !important;opacity:1 !important;
+        background:#151a36 !important;color:#e8ecff !important;opacity:1 !important;
     }}
     .stButton>button:focus-visible, .stFormSubmitButton>button:focus-visible, .stDownloadButton>button:focus-visible{{
         outline:none !important;border-color:{t['primary']} !important;box-shadow:var(--ds-shadow-focus) !important;
     }}
     .stButton>button:active, .stFormSubmitButton>button:active, .stDownloadButton>button:active{{
-        background:#f8fafc !important;border-color:{t['primary']} !important;
+        background:#151a36 !important;border-color:{t['primary']} !important;
     }}
     .stButton>button:disabled, .stFormSubmitButton>button:disabled, .stDownloadButton>button:disabled{{
         opacity:.5 !important;cursor:not-allowed !important;box-shadow:none !important;
@@ -800,7 +857,7 @@ def apply_theme(theme_name):
     [data-testid="stTextInput"] input[type="text"],
     [data-testid="stTextInput"] input[type="password"]{{min-height:calc(var(--ds-height) - 2px) !important;}}
     /* Tabs — pill-style, same radius/border/hover language as buttons */
-    [data-testid="stTabs"] [data-baseweb="tab-list"]{{gap:6px !important;border-bottom:1.5px solid #e2e8f0 !important;}}
+    [data-testid="stTabs"] [data-baseweb="tab-list"]{{gap:6px !important;border-bottom:1.5px solid #333c6b !important;}}
     [data-testid="stTabs"] [data-baseweb="tab"]{{
         border-radius:var(--ds-radius) var(--ds-radius) 0 0 !important;
         font-family:var(--ds-font) !important;font-weight:var(--ds-font-weight) !important;
@@ -850,11 +907,11 @@ def apply_theme(theme_name):
         box-shadow:0 2px 12px rgba(0,0,0,.08);margin-bottom:6px;
     }}
     .kpi-val{{font-size:clamp(20px,2vw,28px);font-weight:800;}}
-    .kpi-lbl{{font-size:clamp(9px,0.85vw,11px);color:#64748b;font-weight:500;margin-top:2px;}}
-    .kpi-sub{{font-size:clamp(8px,0.75vw,10px);color:#5b6478;margin-top:3px;}}
+    .kpi-lbl{{font-size:clamp(9px,0.85vw,11px);color:#aab4d8;font-weight:500;margin-top:2px;}}
+    .kpi-sub{{font-size:clamp(8px,0.75vw,10px);color:#aab4d8;margin-top:3px;}}
     .idea-card{{
         background:{surface};border-radius:12px;padding:14px 16px;
-        border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:10px;
+        border:1px solid #333c6b;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:10px;
     }}
     .outlook-btn{{
         display:inline-block;background:{t['primary']};color:#fff;
@@ -870,7 +927,7 @@ def apply_theme(theme_name):
     /* filter bar */
     .filter-bar{{
         background:{surface};border-radius:10px;padding:10px 14px;
-        border:1px solid #e2e8f0;margin-bottom:10px;
+        border:1px solid #333c6b;margin-bottom:10px;
         box-shadow:0 1px 4px rgba(0,0,0,.05);
     }}
     [data-testid="stExpander"] summary{{white-space:normal !important;height:auto !important;line-height:1.4 !important;}}
@@ -893,7 +950,7 @@ def apply_theme(theme_name):
     [data-testid="stButton"] button#reset_filters{{
         background:{surface} !important;
         color:{t['primary']} !important;
-        border:1px solid #e2e8f0 !important;
+        border:1px solid #333c6b !important;
         border-radius:8px !important;
         font-weight:600 !important;
         height:38px !important;
@@ -910,7 +967,7 @@ def apply_theme(theme_name):
     /* ── Premium Glassmorphism KPI card (single-row horizontal) ─────────── */
     .kpi-card-v2{{
         position:relative;display:flex;align-items:center;gap:12px;
-        background:rgba(255,255,255,.55);
+        background:rgba(255,255,255,.07);
         backdrop-filter:blur(14px) saturate(160%);
         -webkit-backdrop-filter:blur(14px) saturate(160%);
         border-radius:20px;padding:14px 16px;min-height:92px;
@@ -945,8 +1002,8 @@ def apply_theme(theme_name):
     }}
     .kpi-v2-content{{flex:1;min-width:0;position:relative;z-index:1;}}
     .kpi-v2-value{{font-size:clamp(24px,2.4vw,32px);font-weight:800;line-height:1.1;}}
-    .kpi-v2-label{{font-size:clamp(9px,0.85vw,11px);color:#475569;font-weight:700;margin-top:2px;letter-spacing:.2px;}}
-    .kpi-v2-sub{{font-size:clamp(8px,0.7vw,9.5px);color:#526079;margin-top:3px;line-height:1.4;}}
+    .kpi-v2-label{{font-size:clamp(9px,0.85vw,11px);color:#aab4d8;font-weight:700;margin-top:2px;letter-spacing:.2px;}}
+    .kpi-v2-sub{{font-size:clamp(8px,0.7vw,9.5px);color:#aab4d8;margin-top:3px;line-height:1.4;}}
 
     /* ── KPI Icon Animations (GPU-friendly, subtle, enterprise) ────────── */
     /* 1. Total Ideas — bulb dim/bright with soft glowing halo */
@@ -995,7 +1052,7 @@ def apply_theme(theme_name):
 
     /* ── Glassmorphism category panel (Automation / AI breakdown) ──────── */
     .glass-panel{{
-        background:rgba(255,255,255,.55);
+        background:rgba(255,255,255,.07);
         backdrop-filter:blur(14px) saturate(160%);
         -webkit-backdrop-filter:blur(14px) saturate(160%);
         border-radius:20px;border:1px solid rgba(255,255,255,.4);
@@ -1015,13 +1072,13 @@ def apply_theme(theme_name):
     }}
     .cat-pill{{
         display:block;width:100%;text-align:left;
-        background:rgba(255,255,255,.5);border:1.5px solid rgba(255,255,255,.6);
+        background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.6);
         border-radius:12px;padding:9px 12px;margin-bottom:7px;cursor:pointer;
         font-size:clamp(10px,0.95vw,12px);font-weight:600;
         transition:all .2s ease;position:relative;
     }}
     .cat-pill:hover{{
-        background:rgba(255,255,255,.8);transform:translateX(3px);
+        background:rgba(255,255,255,.07);transform:translateX(3px);
         box-shadow:0 4px 14px rgba(0,0,0,.10);
     }}
     .cat-pill.selected{{
@@ -1031,7 +1088,7 @@ def apply_theme(theme_name):
                    0 6px 18px color-mix(in srgb, var(--cat-color,#1a4fad) 45%, transparent);
     }}
     .cat-insight-card{{
-        background:rgba(255,255,255,.65);border-radius:14px;padding:14px 16px;
+        background:rgba(255,255,255,.07);border-radius:14px;padding:14px 16px;
         margin-top:8px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6),0 4px 16px rgba(0,0,0,.08);
     }}
     .cat-insight-grid{{
@@ -1039,7 +1096,7 @@ def apply_theme(theme_name):
     }}
     .cat-insight-stat{{text-align:center;}}
     .cat-insight-stat .v{{font-size:clamp(17px,1.7vw,22px);font-weight:800;}}
-    .cat-insight-stat .l{{font-size:clamp(7.5px,0.7vw,9px);color:#64748b;font-weight:600;margin-top:1px;}}
+    .cat-insight-stat .l{{font-size:clamp(7.5px,0.7vw,9px);color:#aab4d8;font-weight:600;margin-top:1px;}}
     {BRAND_CSS}
     </style>""", unsafe_allow_html=True)
 
@@ -1103,10 +1160,10 @@ def render_session_countdown():
     idle      = seconds_since_activity()
     remaining = max(0, int(SESSION_TIMEOUT_SECONDS - idle))
     mins, secs = divmod(remaining, 60)
-    color = "#dc2626" if remaining <= 60 else ("#b45309" if remaining <= 120 else "#94a3b8")
+    color = "#dc2626" if remaining <= 60 else ("#b45309" if remaining <= 120 else "#aab4d8")
     st.markdown(
         f'<div style="text-align:center;margin-top:6px;">'
-        f'<span style="font-size:9px;color:#64748b;letter-spacing:.5px;">SESSION TIMEOUT</span><br>'
+        f'<span style="font-size:9px;color:#aab4d8;letter-spacing:.5px;">SESSION TIMEOUT</span><br>'
         f'<span style="font-size:16px;font-weight:800;color:{color};font-family:monospace;">'
         f'{mins:02d}:{secs:02d}</span></div>',
         unsafe_allow_html=True
@@ -1470,8 +1527,8 @@ def _render_kpi_row(total, completed, completed_pct, annual_saved, roi):
     }
     .kpi-v2-content{flex:1;min-width:0;position:relative;z-index:1;}
     .kpi-v2-value{font-size:clamp(24px,2.4vw,32px);font-weight:800;line-height:1.1;}
-    .kpi-v2-label{font-size:clamp(9px,0.85vw,11px);color:#475569;font-weight:700;margin-top:2px;letter-spacing:.2px;}
-    .kpi-v2-sub{font-size:clamp(8px,0.7vw,9.5px);color:#526079;margin-top:3px;line-height:1.4;}
+    .kpi-v2-label{font-size:clamp(9px,0.85vw,11px);color:#aab4d8;font-weight:700;margin-top:2px;letter-spacing:.2px;}
+    .kpi-v2-sub{font-size:clamp(8px,0.7vw,9.5px);color:#aab4d8;margin-top:3px;line-height:1.4;}
     /* mini sparkline — bottom-right, low visual weight, no axes/labels */
     .kpi-spark{position:absolute;right:10px;bottom:8px;width:64px;height:24px;pointer-events:none;z-index:1;opacity:.6;transition:opacity .3s ease;}
 
@@ -1481,7 +1538,7 @@ def _render_kpi_row(total, completed, completed_pct, annual_saved, roi):
     .kpi-card-v2:hover{
       transform:translateY(-4px);
       box-shadow:0 18px 48px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.7);
-      border-color:rgba(255,255,255,.55);
+      border-color:rgba(255,255,255,.07);
       background:rgba(255,255,255,.28);
       backdrop-filter:blur(20px) saturate(200%);
     }
@@ -1677,9 +1734,9 @@ def _render_kanban_card(idea, status, color, all_ideas, id_to_idea, engineers, d
             parent_name = id_to_idea[idea["parent_id"]].get("idea_name","") or "Untitled"
         st.markdown(
             f'<div style="border-left:3px solid {color};padding-left:8px;margin-bottom:6px;">'
-            f'<span style="font-size:clamp(9px,0.85vw,11px);color:#64748b;">📌 {proj}</span><br>'
-            f'<span style="font-size:clamp(9px,0.85vw,11px);color:#64748b;">👤 {name}</span><br>'
-            f'<span style="font-size:clamp(9px,0.85vw,11px);color:#64748b;">👷 {eng_name}</span>'
+            f'<span style="font-size:clamp(9px,0.85vw,11px);color:#aab4d8;">📌 {proj}</span><br>'
+            f'<span style="font-size:clamp(9px,0.85vw,11px);color:#aab4d8;">👤 {name}</span><br>'
+            f'<span style="font-size:clamp(9px,0.85vw,11px);color:#aab4d8;">👷 {eng_name}</span>'
             +(f'<br><span style="font-size:clamp(9px,0.85vw,11px);color:#7c3aed;">🔗 Child of: {parent_name}</span>' if parent_name else "")
             +(f'<br><span style="font-size:clamp(8px,0.75vw,10px);color:#0369a1;">📅 {delivery}</span>' if delivery else "")
             +(f'<br><span style="font-size:clamp(8px,0.75vw,10px);color:#b45309;">⏸ {hold[:30]}</span>' if hold else "")
@@ -1689,7 +1746,7 @@ def _render_kanban_card(idea, status, color, all_ideas, id_to_idea, engineers, d
         summary = _parent_summary(idea, all_ideas) if depth == 0 else None
         if summary:
             st.markdown(
-                f'<div style="font-size:10px;color:#64748b;margin-bottom:6px;">'
+                f'<div style="font-size:10px;color:#aab4d8;margin-bottom:6px;">'
                 f'🧩 {summary["children"]} child card(s) · {summary["completion_pct"]}% complete · '
                 f'ROI {summary["roi"]:,.2f}% · {summary["hours"]:,.0f} hrs saved</div>',
                 unsafe_allow_html=True,
@@ -1768,6 +1825,7 @@ def _render_kanban_nesting_ui(ideas):
             })
 
         result = sort_items(containers, multi_containers=True, direction="vertical",
+                             custom_style=SORT_STYLE,
                              key=f"kanban_sort_{status}")
 
         changed = False
@@ -1793,7 +1851,7 @@ def _render_kanban_nesting_ui(ideas):
 # ══════════════════════════════════════════════════════════════════════════════
 def page_login():
     t = THEMES.get("Super Charged", THEMES["Super Charged"])
-    surface = "#ffffff"
+    surface = "#151a36"
 
     if ss("_session_expired"):
         st.warning("⚠️ Session expired due to 5 minutes of inactivity. Please login again.")
@@ -1806,7 +1864,7 @@ def page_login():
              box-shadow:0 8px 32px rgba(0,0,0,.13);border:1px solid rgba(200,200,200,.2);
              margin-top:20px;">
           {brand_lockup()}
-          <div style="text-align:center;color:#64748b;font-size:clamp(11px,1vw,13px);margin:10px 0 2px;">
+          <div style="text-align:center;color:#aab4d8;font-size:clamp(11px,1vw,13px);margin:10px 0 2px;">
             Ideation &amp; Automation Workflow Manager
           </div>
         </div>""", unsafe_allow_html=True)
@@ -1841,7 +1899,7 @@ def page_login():
                 st.session_state["_page_override"] = "register"; st.rerun()
 
         st.markdown(
-            f'<p style="font-size:clamp(9px,0.8vw,10px);text-align:center;color:#475569;margin-top:6px;">'
+            f'<p style="font-size:clamp(9px,0.8vw,10px);text-align:center;color:#aab4d8;margin-top:6px;">'
             f'For queries: <a href="mailto:{SUPPORT_EMAIL}" style="color:#00AEEF;">'
             f'{SUPPORT_NAME} — {SUPPORT_EMAIL}</a></p>',
             unsafe_allow_html=True
@@ -1999,8 +2057,8 @@ def page_submit():
     st.markdown("**Attachments (optional) please rename your file with the idea name**")
     st.markdown(f"""
     <a href="{SHAREPOINT_ATTACH_URL}" target="_blank" rel="noopener noreferrer"
-       style="display:inline-flex;align-items:center;gap:8px;border:1px solid #94a3b8;
-              border-radius:8px;padding:8px 16px;text-decoration:none;color:#1e293b;
+       style="display:inline-flex;align-items:center;gap:8px;border:1px solid #aab4d8;
+              border-radius:8px;padding:8px 16px;text-decoration:none;color:#e8ecff;
               font-size:13px;font-weight:600;background:rgba(148,163,184,.06);">
         📎 Browse SharePoint Folder
     </a>
@@ -2081,7 +2139,7 @@ def page_pl_assignment():
                     "yAxis": {
                         "type": "value",
                         "min": 0,
-                        "splitLine": {"lineStyle": {"color": "#e5e7eb"}},
+                        "splitLine": {"lineStyle": {"color": "#333c6b"}},
                     },
                     "series": [{
                         "type": "bar",
@@ -2092,7 +2150,7 @@ def page_pl_assignment():
                             "show": True,
                             "position": "top",
                             "formatter": "{c}",
-                            "color": "#111827",
+                            "color": "#e8ecff",
                             "fontSize": 11,
                         },
                     }]
@@ -2115,7 +2173,7 @@ def page_pl_assignment():
                 st.markdown(f"""
                 <div class="idea-card" style="border-left:4px solid #0ea5e9;">
                   📤 <b>Send assignment notification via Outlook:</b><br>
-                  <span style="color:#64748b;font-size:12px;">{lbl}</span><br>
+                  <span style="color:#aab4d8;font-size:12px;">{lbl}</span><br>
                   <a href="{url}" target="_blank" class="outlook-btn">📤 Open in Outlook</a>
                 </div>""", unsafe_allow_html=True)
                 st.session_state.pop("_assign_outlook_url",None)
@@ -2180,7 +2238,7 @@ def page_pl_assignment():
         st.info("No automation engineers configured — add them in Admin.")
     else:
         import pandas as pd
-        st.markdown("<div style='margin-top:4px; margin-bottom:8px; color:#64748b; font-size:12px;'>Select engineer(s) to view the sprint queue below.</div>", unsafe_allow_html=True)
+        st.markdown("<div style='margin-top:4px; margin-bottom:8px; color:#aab4d8; font-size:12px;'>Select engineer(s) to view the sprint queue below.</div>", unsafe_allow_html=True)
         sel_engs = st.multiselect("Select Engineer(s) to view", all_eng,
                                   default=all_eng, placeholder="Choose one or more engineers…")
 
@@ -2301,7 +2359,7 @@ def page_feasibility():
         st.markdown(f"""
         <div class="idea-card" style="border-left:4px solid #059669;">
           📤 <b>Notify PL/SPL via Outlook:</b><br>
-          <span style="color:#64748b;font-size:12px;">{lbl}</span><br>
+          <span style="color:#aab4d8;font-size:12px;">{lbl}</span><br>
           <a href="{url}" target="_blank" class="outlook-btn" style="background:#059669;">📤 Open in Outlook</a>
         </div>""", unsafe_allow_html=True)
         st.session_state.pop("_feas_outlook_url",None)
@@ -2312,7 +2370,7 @@ def page_feasibility():
         st.markdown(f"""
         <div class="idea-card" style="border-left:4px solid #7c3aed;">
           📅 <b>Open the meeting invite in Outlook:</b><br>
-          <span style="color:#64748b;font-size:12px;">{lbl}</span><br>
+          <span style="color:#aab4d8;font-size:12px;">{lbl}</span><br>
           <a href="{url}" target="_blank" class="outlook-btn" style="background:#7c3aed;">📅 Open Invite in Outlook</a>
         </div>""", unsafe_allow_html=True)
         st.session_state.pop("_feas_invite_url",None)
@@ -2325,7 +2383,7 @@ def page_feasibility():
             st.markdown(f"**Status:** {idea.get('status', 'Unknown')}")
             save_engineer_assignments(idea, engineers, "feasibility")
             st.markdown(f"""
-            <div style="border-left:3px solid #1a4fad;padding:8px 12px;margin-bottom:10px;background:#f8fafc;border-radius:6px;">
+            <div style="border-left:3px solid #1a4fad;padding:8px 12px;margin-bottom:10px;background:#151a36;border-radius:6px;">
               <b>Idea ID:</b> {idea.get('id','')}<br>
               <b>Submitted by:</b> {idea.get('name','-')} ({idea.get('submitter_email','-') or '-'})<br>
               <b>Assigned Engineers:</b> {engineers_display(idea)}<br>
@@ -2922,7 +2980,7 @@ html,body{{width:100%;height:100%;overflow:hidden;background:#000;font-family:'I
                 "legend": {
                     "show": True, "bottom": 0, "left": "center",
                     "itemWidth": 12, "itemHeight": 12, "itemGap": 14,
-                    "textStyle": {"fontSize": 11, "color": "#111827", "fontWeight": 600},
+                    "textStyle": {"fontSize": 11, "color": "#e8ecff", "fontWeight": 600},
                 },
                 "series": [{
                     "type": "pie",
@@ -2934,7 +2992,7 @@ html,body{{width:100%;height:100%;overflow:hidden;background:#000;font-family:'I
                         "fontSize": 13,
                         "fontWeight": 600,
                         "formatter": "{b}\n{c}",
-                        "color": "#111827",
+                        "color": "#e8ecff",
                         "lineHeight": 16,
                     },
                     "labelLine": {"length": 10, "length2": 8},
@@ -5073,7 +5131,7 @@ def main():
     st.set_page_config(page_title=APP_NAME, page_icon="⚡", layout="wide",
                        initial_sidebar_state="expanded")
     init_db()
-    force_light_theme()
+    force_dark_theme()
     apply_theme("Super Charged")
 
     override = ss("_page_override")
@@ -5091,10 +5149,10 @@ def main():
         st.markdown(f"""
         <div style="text-align:center;padding:10px 0 6px;">
           {brand_lockup(compact=True)}
-                    <div style="color:#64748b;font-size:10px;margin-top:2px;">Automation Workflow</div>
+                    <div style="color:#aab4d8;font-size:10px;margin-top:2px;">Automation Workflow</div>
                     <div style="margin-top:8px;line-height:1.35;">
                         <div style="font-size:13px;font-weight:700;color:#ffffff;">{ss('name','')}</div>
-                        <div style="font-size:11px;color:#64748b;">{ss('role','')}</div>
+                        <div style="font-size:11px;color:#aab4d8;">{ss('role','')}</div>
                     </div>
         </div>""", unsafe_allow_html=True)
         st.divider()
@@ -5118,7 +5176,7 @@ def main():
         st.markdown(
             f'<div style="text-align:center;margin-top:8px;background:rgba(255,255,255,.05);'
             f'border-radius:8px;padding:6px 8px;">'
-            f'<span style="font-size:9px;color:#64748b;letter-spacing:.5px;">👥 REGISTERED USERS</span><br>'
+            f'<span style="font-size:9px;color:#aab4d8;letter-spacing:.5px;">👥 REGISTERED USERS</span><br>'
             f'<span style="font-size:18px;font-weight:800;color:#00AEEF;">{_reg_count}</span></div>',
             unsafe_allow_html=True
         )
@@ -5127,10 +5185,10 @@ def main():
         # (scoped to the sidebar only — ensures both Change Password and Logout match.)
         st.markdown("""
         <style>
-        [data-testid="stSidebar"] div.stButton > button {background-color:#ffffff !important; color:#0f172a !important; border:1.5px solid #cbd5e1 !important; border-radius:8px !important; min-height:40px !important; padding:8px 20px !important; font-family:'Inter',sans-serif !important; font-size:13px !important; font-weight:600 !important; transition:all .15s ease !important;}
+        [data-testid="stSidebar"] div.stButton > button {background-color:#151a36 !important; color:#e8ecff !important; border:1.5px solid #333c6b !important; border-radius:8px !important; min-height:40px !important; padding:8px 20px !important; font-family:'Inter',sans-serif !important; font-size:13px !important; font-weight:600 !important; transition:all .15s ease !important;}
         [data-testid="stSidebar"] div.stButton > button:hover {border-color:#E30613 !important; box-shadow:0 2px 8px rgba(0,0,0,.08) !important; opacity:1 !important;}
-        [data-testid="stSidebar"] div.stButton > button:active {background-color:#f8fafc !important; border-color:#E30613 !important;}
-        [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div {background-color:#ffffff !important; color:#0f172a !important; border:1.5px solid #cbd5e1 !important; border-radius:8px !important; min-height:40px !important;}
+        [data-testid="stSidebar"] div.stButton > button:active {background-color:#151a36 !important; border-color:#E30613 !important;}
+        [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div {background-color:#151a36 !important; color:#e8ecff !important; border:1.5px solid #333c6b !important; border-radius:8px !important; min-height:40px !important;}
         [data-testid="stSidebar"] [data-testid="stSelectbox"] svg {fill:#0f172a !important;}
         /* PW / Logout row: plain, evenly-spaced buttons — no column "block"
            borders or backgrounds, consistent on desktop/tablet/mobile. */
@@ -5142,7 +5200,7 @@ def main():
 
         st.markdown("---")
         st.markdown(
-            f'<p style="font-size:10px;color:#64748b;">Queries?<br>'
+            f'<p style="font-size:10px;color:#aab4d8;">Queries?<br>'
             f'<a href="mailto:{SUPPORT_EMAIL}" style="color:#00AEEF;">{SUPPORT_NAME}</a></p>',
             unsafe_allow_html=True
         )
