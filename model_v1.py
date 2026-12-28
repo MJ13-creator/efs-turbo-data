@@ -462,8 +462,8 @@ PL / SPL    : {idea.get('pl_name','')}
 Priority    : {queue_info.get('priority_label','') if queue_info else ''}"""
     if queue_info:
         body += f"\nSprint Start: {fmt_d(queue_info['sprint_start'])}\nDelivery    : {fmt_d(queue_info['sprint_end'])}"
-    body += "\n\nPlease begin Feasibility Study and update status in Turbo Drive."
-    return outlook_link([eng], f"[Turbo Drive] New Idea Assigned: {idea.get('idea_name','')}", body)
+    body += "\n\nPlease begin Feasibility Study and update status in Super Charged Turbodrive."
+    return outlook_link([eng], f"[Super Charged Turbodrive] New Idea Assigned: {idea.get('idea_name','')}", body)
 
 def build_feasibility_outlook(idea, roi, vsm_date, queue_info):
     body = f"""Feasibility Study is complete — please review and provide GO / NO-GO decision.
@@ -482,8 +482,8 @@ Submitted On: {datetime.now().strftime('%Y-%m-%d %H:%M')}
 VSM Date    : {fmt_d(vsm_date)} at 11:00 AM"""
     if queue_info:
         body += f"\nDelivery    : {fmt_d(queue_info['sprint_end'])}"
-    body += "\n\nPlease log in to Turbo Drive to approve or reject."
-    return outlook_link([idea.get("pl_name","")], f"[Turbo Drive] Feasibility Complete — Action Needed: {idea.get('idea_name','')}", body)
+    body += "\n\nPlease log in to Super Charged Turbodrive to approve or reject."
+    return outlook_link([idea.get("pl_name","")], f"[Super Charged Turbodrive] Feasibility Complete — Action Needed: {idea.get('idea_name','')}", body)
 
 def build_meeting_outlook(mtype, idea, mdate, recipients):
     times  = {"vsm":"11:00 AM","sprint":"10:00 AM","delivery":"03:00 PM"}
@@ -501,7 +501,7 @@ Category    : {idea.get('category','')}
 Date        : {fmt_d(mdate)} at {times.get(mtype,'')}
 Engineer(s) : {', '.join(idea_engineers(idea)) or '-'}
 PL / SPL    : {idea.get('pl_name','-')}"""
-    return outlook_link(recipients, f"[Turbo Drive] {titles.get(mtype,'Meeting')}: {idea.get('idea_name','')} — {fmt_d(mdate)}", body)
+    return outlook_link(recipients, f"[Super Charged Turbodrive] {titles.get(mtype,'Meeting')}: {idea.get('idea_name','')} — {fmt_d(mdate)}", body)
 
 def build_calendar_invite_link(subject, body, start_dt, end_dt, attendees):
     """Build an Outlook Web calendar deep-link for a pre-filled invite."""
@@ -528,7 +528,7 @@ From        : {from_name or '-'}
 (Write your feedback here)
 """
     to_email = tool.get("deployed_by_email","")
-    return outlook_link([to_email], f"[Turbo Drive] Feedback on Deployed Tool: {tool.get('tool_name','')}", body)
+    return outlook_link([to_email], f"[Super Charged Turbodrive] Feedback on Deployed Tool: {tool.get('tool_name','')}", body)
 
 # ══════════════════════════════════════════════════════════════════════════════
 #  SHARED UI COMPONENTS
@@ -546,19 +546,59 @@ def render_copyright():
     st.markdown("---")
     st.markdown(
         '<p style="text-align:center;font-size:11px;color:#94a3b8;padding:4px 0 8px;">'
-        '© 2025 ALTEN Engineering Services. All rights reserved. '
-        'Turbo Drive is an internal tool developed and maintained by ALTEN India.'
+        '© 2027 ALTEN Engineering Services. All rights reserved. '
+        'Super Charged Turbodrive is an internal tool developed and maintained by ALTEN India.'
         '</p>',
         unsafe_allow_html=True
     )
 
+# ══════════════════════════════════════════════════════════════════════════════
+#  SUPER CHARGED TURBODRIVE — 2027 BRANDING (visual only)
+# ══════════════════════════════════════════════════════════════════════════════
+APP_NAME = "Super Charged Turbodrive"
+
+BRAND_CSS = """
+.sct-brand{position:relative;overflow:hidden;border-radius:14px;padding:18px 16px 20px;text-align:center;
+  background:linear-gradient(120deg,#070b1f 0%,#101c4a 60%,#1b0b2e 100%);box-shadow:0 8px 24px rgba(7,11,31,.28);}
+.sct-brand::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:200%;
+  background:linear-gradient(90deg,#E30613,#FFB000,#00AEEF,#E30613,#FFB000,#00AEEF,#E30613);animation:sct-boost 3s linear infinite;}
+@keyframes sct-boost{from{transform:translateX(-50%);}to{transform:translateX(0);}}
+@media (prefers-reduced-motion:reduce){.sct-brand::after{animation:none;}}
+.sct-brand .sct-logo{display:inline-block;background:#ffffff;border-radius:8px;padding:4px 10px;margin-bottom:10px;}
+.sct-brand .sct-logo img{display:block;height:34px;object-fit:contain;}
+.sct-brand div.sct-over{color:#FFB000 !important;font-size:13px;font-weight:700;font-style:italic;}
+.sct-brand div.sct-name{color:#ffffff !important;font-size:clamp(22px,2.4vw,32px);font-weight:800;font-style:italic;
+  line-height:1.15;text-shadow:0 0 18px rgba(0,174,239,.65);}
+.sct-brand div.sct-tag{color:#b8c7e6 !important;font-size:11px;margin-top:4px;}
+.sct-brand.sct-compact{padding:12px 8px 15px;}
+.sct-brand.sct-compact .sct-logo img{height:26px;}
+.sct-brand.sct-compact div.sct-name{font-size:19px;}
+.sct-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:6px;}
+.sct-pill{background:#101c4a;color:#ffffff;border-radius:20px;padding:6px 16px;font-size:12px;
+  font-weight:700;font-style:italic;border-bottom:3px solid #FFB000;}
+"""
+
+def brand_lockup(compact: bool = False) -> str:
+    size = " sct-compact" if compact else ""
+    return (
+        f'<div class="sct-brand{size}">'
+        f'<span class="sct-logo"><img src="{ALTEN_LOGO_URL}" alt="ALTEN"/></span>'
+        '<div class="sct-over">⚡ Super Charged</div>'
+        '<div class="sct-name">TURBODRIVE</div>'
+        '<div class="sct-tag">2027 Edition</div>'
+        '</div>'
+    )
+
 def page_header(title: str):
     st.markdown(f"""
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px;">
+    <div class="sct-header">
+      <div style="display:flex;align-items:center;gap:12px;">
       <img src="{ALTEN_LOGO_URL}" style="height:45px;object-fit:contain;" alt="ALTEN"/>
       <span style="font-size:24px;font-weight:800;color:#E30613;letter-spacing:0.5px;">
          {title}
       </span>
+      </div>
+      <span class="sct-pill">⚡ {APP_NAME}</span>
     </div>""", unsafe_allow_html=True)
     render_support_bar()
 
@@ -962,6 +1002,7 @@ def apply_theme(theme_name):
     .cat-insight-stat{{text-align:center;}}
     .cat-insight-stat .v{{font-size:clamp(17px,1.7vw,22px);font-weight:800;}}
     .cat-insight-stat .l{{font-size:clamp(7.5px,0.7vw,9px);color:#64748b;font-weight:600;margin-top:1px;}}
+    {BRAND_CSS}
     </style>""", unsafe_allow_html=True)
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -1726,11 +1767,8 @@ def page_login():
         <div style="background:{surface};border-radius:16px;padding:32px 36px;
              box-shadow:0 8px 32px rgba(0,0,0,.13);border:1px solid rgba(200,200,200,.2);
              margin-top:20px;">
-          <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px;">
-              <img src="{ALTEN_LOGO_URL}" style="height:72px;object-fit:contain;" alt="ALTEN"/>
-              <span style="font-size:clamp(20px,2vw,26px);font-weight:900; color:#000; letter-spacing:1px;"> TURBO DRIVE</span>
-          </div>
-          <div style="text-align:center;color:#64748b;font-size:clamp(11px,1vw,13px);margin-bottom:2px;">
+          {brand_lockup()}
+          <div style="text-align:center;color:#64748b;font-size:clamp(11px,1vw,13px);margin:10px 0 2px;">
             Ideation &amp; Automation Workflow Manager
           </div>
         </div>""", unsafe_allow_html=True)
@@ -1739,7 +1777,7 @@ def page_login():
             email    = st.text_input("📧 Email (Username)", placeholder="you@company.com")
             password = st.text_input("🔒 Password", type="password",
                                      placeholder="Required for Admin / PL / Engineer roles")
-            submitted = st.form_submit_button("🚀 Login", use_container_width=True)
+            submitted = st.form_submit_button("⚡ Login", use_container_width=True)
             if submitted:
                 if not email:
                     st.error("Please enter your email.")
@@ -2379,7 +2417,7 @@ PL / SPL  : {idea.get('pl_name','-')}
 Remarks:
 {m_remarks or '-'}"""
                             invite_url = build_calendar_invite_link(
-                                f"[Turbo Drive] Meeting — {idea.get('idea_name','')}", body, start_dt, end_dt, emails)
+                                f"[Super Charged Turbodrive] Meeting — {idea.get('idea_name','')}", body, start_dt, end_dt, emails)
                             st.session_state["_feas_invite_url"] = invite_url
                             st.session_state["_feas_invite_label"] = (
                                 f"{fmt_d(m_date)} {m_time.strftime('%H:%M')} · {', '.join(m_attendees)}")
@@ -3159,7 +3197,7 @@ html,body{{width:100%;height:100%;overflow:hidden;background:#000;font-family:'I
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>EFS Turbo Drive — Automation Workflow</title>
+<title>EFS Super Charged Turbodrive — Automation Workflow</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -3235,7 +3273,7 @@ html,body{background:#070b14;color:#e2e8f0;font-family:'Inter',sans-serif;min-he
   <div class="hdr">
     <div class="hdr-left">
       <div class="badge">EFS · ALTEN Engineering Services</div>
-      <div class="hdr-title">Turbo Drive — Automation Workflow</div>
+      <div class="hdr-title">Super Charged Turbodrive — Automation Workflow</div>
       <div class="hdr-sub">Agile · Sprint-based · Continuous Improvement &nbsp;|&nbsp; Sensitivity: C1-Internal</div>
     </div>
     <div class="legend">
@@ -3307,7 +3345,7 @@ html,body{background:#070b14;color:#e2e8f0;font-family:'Inter',sans-serif;min-he
   <!-- COLUMN GUIDES: main spine x=530, left branch x=200, right x=780 -->
   <!-- ================================================================ -->
 
-  <!-- ─── 1. IDEA INTAKE — TURBO DRIVE CYLINDER (top, cx=530, y=30) ─── -->
+  <!-- ─── 1. IDEA INTAKE — SUPER CHARGED TURBODRIVE CYLINDER (top, cx=530, y=30) ─── -->
   <g filter="url(#fb)" style="animation:gPulse 3s ease-in-out infinite;">
     <!-- Cylinder top ellipse -->
     <ellipse cx="530" cy="58" rx="72" ry="22" fill="#0a2d4a" stroke="#00D4FF" stroke-width="1.8"/>
@@ -3321,8 +3359,10 @@ html,body{background:#070b14;color:#e2e8f0;font-family:'Inter',sans-serif;min-he
     <!-- Shine -->
     <line x1="472" y1="70" x2="472" y2="226" stroke="rgba(0,212,255,.18)" stroke-width="3"/>
     <!-- Labels -->
-    <text x="530" y="140" text-anchor="middle" font-family="Space Grotesk"
-          font-size="17" font-weight="800" fill="#00D4FF">Turbo Drive</text>
+    <text x="530" y="124" text-anchor="middle" font-family="Space Grotesk"
+          font-size="13" font-weight="800" fill="#00D4FF">Super Charged</text>
+    <text x="530" y="144" text-anchor="middle" font-family="Space Grotesk"
+          font-size="19" font-weight="800" fill="#00D4FF">Turbodrive</text>
     <text x="530" y="162" text-anchor="middle" font-family="Inter"
           font-size="10" fill="rgba(0,212,255,.6)">IDEA INTAKE</text>
   </g>
@@ -3860,7 +3900,7 @@ html,body{background:#070b14;color:#e2e8f0;font-family:'Inter',sans-serif;min-he
   <text x="726" y="2308" font-family="Inter" font-size="8.5" fill="rgba(255,255,255,.4)">Owner:</text>
   <text x="726" y="2320" font-family="Space Grotesk" font-size="8.5" font-weight="700" fill="#a78bfa">All Stakeholders</text>
 
-  <!-- LOOP BACK: CI → Turbo Drive (left-side arc) -->
+  <!-- LOOP BACK: CI → Super Charged Turbodrive (left-side arc) -->
   <defs>
     <linearGradient id="loopg" x1="0%" y1="100%" x2="0%" y2="0%">
       <stop offset="0%" stop-color="#8B5CF6"/>
@@ -3887,7 +3927,7 @@ html,body{background:#070b14;color:#e2e8f0;font-family:'Inter',sans-serif;min-he
 
 
   <div class="foot">
-    <span>© 2025 ALTEN Engineering Services · EFS Automation Team · EFS Turbo Drive</span>
+    <span>© 2027 ALTEN Engineering Services · EFS Automation Team · EFS Super Charged Turbodrive</span>
     <span style="background:rgba(255,255,255,.03);padding:4px 12px;border-radius:20px;
           border:1px solid rgba(255,255,255,.05);">Sensitivity: C1-Internal</span>
   </div>
@@ -4045,7 +4085,7 @@ def page_workflow():
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>EFS Turbo Drive — Automation Workflow</title>
+<title>EFS Super Charged Turbodrive — Automation Workflow</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -4121,7 +4161,7 @@ html,body{background:#070b14;color:#e2e8f0;font-family:'Inter',sans-serif;min-he
   <div class="hdr">
     <div class="hdr-left">
       <div class="badge">EFS · ALTEN Engineering Services</div>
-      <div class="hdr-title">Turbo Drive — Automation Workflow</div>
+      <div class="hdr-title">Super Charged Turbodrive — Automation Workflow</div>
       <div class="hdr-sub">Agile · Sprint-based · Continuous Improvement &nbsp;|&nbsp; Sensitivity: C1-Internal</div>
     </div>
     <div class="legend">
@@ -4193,7 +4233,7 @@ html,body{background:#070b14;color:#e2e8f0;font-family:'Inter',sans-serif;min-he
   <!-- COLUMN GUIDES: main spine x=530, left branch x=200, right x=780 -->
   <!-- ================================================================ -->
 
-  <!-- ─── 1. IDEA INTAKE — TURBO DRIVE CYLINDER (top, cx=530, y=30) ─── -->
+  <!-- ─── 1. IDEA INTAKE — SUPER CHARGED TURBODRIVE CYLINDER (top, cx=530, y=30) ─── -->
   <g filter="url(#fb)" style="animation:gPulse 3s ease-in-out infinite;">
     <!-- Cylinder top ellipse -->
     <ellipse cx="530" cy="58" rx="72" ry="22" fill="#0a2d4a" stroke="#00D4FF" stroke-width="1.8"/>
@@ -4207,8 +4247,10 @@ html,body{background:#070b14;color:#e2e8f0;font-family:'Inter',sans-serif;min-he
     <!-- Shine -->
     <line x1="472" y1="70" x2="472" y2="226" stroke="rgba(0,212,255,.18)" stroke-width="3"/>
     <!-- Labels -->
-    <text x="530" y="140" text-anchor="middle" font-family="Space Grotesk"
-          font-size="17" font-weight="800" fill="#00D4FF">Turbo Drive</text>
+    <text x="530" y="124" text-anchor="middle" font-family="Space Grotesk"
+          font-size="13" font-weight="800" fill="#00D4FF">Super Charged</text>
+    <text x="530" y="144" text-anchor="middle" font-family="Space Grotesk"
+          font-size="19" font-weight="800" fill="#00D4FF">Turbodrive</text>
     <text x="530" y="162" text-anchor="middle" font-family="Inter"
           font-size="10" fill="rgba(0,212,255,.6)">IDEA INTAKE</text>
   </g>
@@ -4684,7 +4726,7 @@ html,body{background:#070b14;color:#e2e8f0;font-family:'Inter',sans-serif;min-he
     <text x="530" y="2342" text-anchor="middle" font-family="Inter" font-size="9.5" fill="#64748b">Enhancement requests · Process optimisation</text>
   </g>
 
-  <!-- LOOP BACK: CI → Turbo Drive (left-side arc) -->
+  <!-- LOOP BACK: CI → Super Charged Turbodrive (left-side arc) -->
   <defs>
     <linearGradient id="loopg" x1="0%" y1="100%" x2="0%" y2="0%">
       <stop offset="0%" stop-color="#8B5CF6"/>
@@ -4711,7 +4753,7 @@ html,body{background:#070b14;color:#e2e8f0;font-family:'Inter',sans-serif;min-he
 
 
   <div class="foot">
-    <span>© 2025 ALTEN Engineering Services · EFS Automation Team · EFS Turbo Drive</span>
+    <span>© 2027 ALTEN Engineering Services · EFS Automation Team · EFS Super Charged Turbodrive</span>
     <span style="background:rgba(255,255,255,.03);padding:4px 12px;border-radius:20px;
           border:1px solid rgba(255,255,255,.05);">Sensitivity: C1-Internal</span>
   </div>
@@ -4990,7 +5032,7 @@ def page_admin():
 #  MAIN ROUTER
 # ══════════════════════════════════════════════════════════════════════════════
 def main():
-    st.set_page_config(page_title="Turbo Drive", page_icon="", layout="wide",
+    st.set_page_config(page_title=APP_NAME, page_icon="⚡", layout="wide",
                        initial_sidebar_state="expanded")
     init_db()
     if "theme" not in st.session_state:
@@ -5011,12 +5053,7 @@ def main():
     with st.sidebar:
         st.markdown(f"""
         <div style="text-align:center;padding:10px 0 6px;">
-          <img src="{ALTEN_LOGO_URL}" style="height:36px;object-fit:contain;margin-bottom:4px;" alt="ALTEN"/><br>
-          <span style="font-size:clamp(14px,1.5vw,20px);font-weight:900;
-               background:linear-gradient(135deg,{t['primary']},{t['secondary']});
-               -webkit-background-clip:text;background-clip:text;color:transparent;">
-             TURBO DRIVE
-          </span>
+          {brand_lockup(compact=True)}
                     <div style="color:#64748b;font-size:10px;margin-top:2px;">Automation Workflow</div>
                     <div style="margin-top:8px;line-height:1.35;">
                         <div style="font-size:13px;font-weight:700;color:#0f172a;">{ss('name','')}</div>
