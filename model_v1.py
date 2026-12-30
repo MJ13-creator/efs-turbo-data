@@ -60,6 +60,11 @@ ROLE_PAGES = {
     "automation pl":      ["Dashboard","Submit Idea","PL Assignment","Feasibility","Approval","Deployed Tools"],
     "pl/spl":             ["Dashboard","Submit Idea","Approval","Deployed Tools"],
 }
+# New pages: tickets for everyone, SDLC for Automation Engineers only
+for _role, _pages in ROLE_PAGES.items():
+    _pages.append("Support Tickets")
+ROLE_PAGES["automation engineer"].append("SDLC")
+
 PW_ROLES = {"super user","automation engineer","automation pl","pl/spl"}
 
 DEFAULT_USERS = [{"email":"ravi.manoharan@alten-india.com","role":"super user"}]
@@ -5127,6 +5132,219 @@ def page_admin():
 # ══════════════════════════════════════════════════════════════════════════════
 #  MAIN ROUTER
 # ══════════════════════════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════════════════════════════════
+#  PAGE: SUPPORT TICKETS  (all users)   — table: tickets
+# ══════════════════════════════════════════════════════════════════════════════
+TICKET_TYPES    = ["Tool Malfunction", "Upgrade Request", "Access Issue", "Other"]
+TICKET_PRIORITY = ["Low", "Medium", "High", "Critical"]
+TICKET_STATUS   = ["Open", "In Progress", "Waiting on User", "Resolved", "Closed"]
+TICKET_MANAGERS = {"super user", "automation engineer"}
+
+def _rows(table):
+    """Read a new table; show a setup hint instead of crashing if it is missing."""
+    try:
+        return get_supabase().table(table).select("*").order("updated_at", desc=True).execute().data or []
+    except Exception as e:
+        st.error(f"Could not read the '{table}' table. Run turbodrive_new_tables.sql in Supabase first. ({e})")
+        return None
+
+def _now():
+    return datetime.now().strftime("%Y-%m-%d %H:%M")
+
+def page_tickets():
+    page_header("Support Tickets 🎫")
+    me, manager = ss("email", ""), user_role() in TICKET_MANAGERS
+    tickets = _rows("tickets")
+    if tickets is None:
+        return
+    if not manager:
+        tickets = [t for t in tickets if t.get("raised_by") == me]
+    if ss("_ticket_msg"):
+        st.success(st.session_state.pop("_ticket_msg"))
+    new_tab, list_tab = st.tabs(["➕ Raise a Ticket", "📋 All Tickets" if manager else "📋 My Tickets"])
+    with new_tab:
+        with st.form("ticket_form", clear_on_submit=True):
+            c1, c2, c3 = st.columns(3)
+            kind = c1.selectbox("Ticket type", TICKET_TYPES)
+            area = c2.selectbox("Affected area", ["Dashboard", "Submit Idea", "PL Assignment", "Feasibility",
+                                "Approval", "Admin", "OTP List", "Deployed Tools", "A deployed tool", "Other"])
+            prio = c3.selectbox("Priority", TICKET_PRIORITY, index=1)
+            title = st.text_input("Short summary *")
+            desc = st.text_area("Describe the issue or the upgrade you need *",
+                                placeholder="What happened, steps to reproduce, what you expected", height=140)
+            if st.form_submit_button("🎫 Submit Ticket"):
+                if not title.strip() or not desc.strip():
+                    st.error("Summary and description are required.")
+                else:
+                    tid = f"TKT-{datetime.now():%y%m%d}-{uuid.uuid4().hex[:4].upper()}"
+                    get_supabase().table("tickets").insert({
+                        "id": tid, "type": kind, "area": area, "priority": prio, "title": title.strip(),
+                        "description": desc.strip(), "status": "Open", "raised_by": me, "assigned_to": "",
+                        "resolution": "", "created_at": _now(), "updated_at": _now()}).execute()
+                    st.session_state["_ticket_msg"] = f"Ticket {tid} raised."
+                    st.rerun()
+    with list_tab:
+        for col, s in zip(st.columns(len(TICKET_STATUS)), TICKET_STATUS):
+            col.metric(s, sum(t.get("status") == s for t in tickets))
+        show = st.multiselect("Filter by status", TICKET_STATUS, placeholder="All statuses")
+        find = st.text_input("Search tickets", placeholder="Ticket ID, summary, requester…").lower()
+        for t in tickets:
+            text = f"{t['id']} {t.get('title','')} {t.get('raised_by','')}".lower()
+            if (show and t.get("status") not in show) or find not in text:
+                continue
+            with st.expander(f"{t['id']} · {t.get('status')} · {t.get('priority')} · {t.get('title','')}"):
+                st.caption(f"{t.get('type')} | {t.get('area')} | raised by {t.get('raised_by')} on {t.get('created_at')}")
+                st.text(t.get("description", ""))
+                if manager:
+                    with st.form(f"manage_{t['id']}"):
+                        status = st.selectbox("Status", TICKET_STATUS, index=TICKET_STATUS.index(t.get("status", "Open")))
+                        owner = st.text_input("Assigned to", value=t.get("assigned_to") or "")
+                        note = st.text_area("Resolution / comments", value=t.get("resolution") or "")
+                        if st.form_submit_button("Update ticket"):
+                            get_supabase().table("tickets").update({
+                                "status": status, "assigned_to": owner, "resolution": note,
+                                "updated_at": _now()}).eq("id", t["id"]).execute()
+                            st.rerun()
+                else:
+                    st.write("**Assigned to:**", t.get("assigned_to") or "Not yet assigned")
+                    st.text(t.get("resolution") or "No comments yet.")
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  PAGE: SDLC  (Automation Engineers only)   — table: sdlc_docs
+# ══════════════════════════════════════════════════════════════════════════════
+SDLC_STAGES = [
+    ("Idea Request", ["Who requested the tool, and when?", "What problem should it solve?", "What benefit is expected (hours saved, quality)?"]),
+    ("Requirement Gathering", ["What are the functional requirements?", "What are the non-functional requirements (security, performance)?", "What is out of scope?"]),
+    ("Input Gathering", ["Which input files or data are needed, and in what format?", "Who provides them, and which access is required?", "What output is expected?"]),
+    ("Design", ["Describe the solution approach and technology.", "What are the main process steps?"]),
+    ("Development", ["What was built (modules, key logic)?", "What are the dependencies and known limitations?"]),
+    ("Testing & UAT", ["Which test cases were run, with what results?", "Who signed off UAT, and when?"]),
+    ("Version Control", ["Where is the code stored (repository or folder)?", "Version history (version, date, change, author)"]),
+    ("User Guide", ["How does a user run the tool, step by step?", "Common errors and how to fix them"]),
+    ("Deployment", ["Where and when was it deployed?", "Who supports it, and what is the rollback plan?"]),
+]
+
+def build_sdlc_ppt(tool: str, answers: dict, author: str) -> bytes:
+    """Editable PowerPoint: one overview flowchart, then a flow of Q&A per stage."""
+    import io, textwrap
+    from pptx import Presentation
+    from pptx.util import Inches, Pt
+    from pptx.dml.color import RGBColor
+    from pptx.enum.shapes import MSO_SHAPE
+
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
+    clean = lambda v: re.sub(r"[\x00-\x08\x0b-\x1f]", "", str(v))
+    ink, violet, cyan = "E8ECFF", "8B5CF6", "0891B2"
+
+    def slide(title):
+        s = prs.slides.add_slide(prs.slide_layouts[5])
+        s.background.fill.solid()
+        s.background.fill.fore_color.rgb = RGBColor.from_string("090B1A")
+        t = s.shapes.title
+        t.left, t.top, t.width, t.height = Inches(.5), Inches(.25), Inches(12.3), Inches(.8)
+        t.text = clean(title)
+        t.text_frame.paragraphs[0].font.size = Pt(28)
+        t.text_frame.paragraphs[0].font.color.rgb = RGBColor.from_string("22D3EE")
+        return s
+
+    def box(s, shape, x, y, w, h, fill, text="", size=12):
+        b = s.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
+        b.fill.solid()
+        b.fill.fore_color.rgb = RGBColor.from_string(fill)
+        b.line.color.rgb = RGBColor.from_string(violet)
+        if text:
+            tf = b.text_frame
+            tf.word_wrap = True
+            tf.text = clean(text)
+            for p in tf.paragraphs:
+                p.font.size, p.font.color.rgb = Pt(size), RGBColor.from_string(ink)
+        return b
+
+    s = slide(f"{tool}: SDLC Flow")
+    for i, (stage, _) in enumerate(SDLC_STAGES):
+        col, y = (i, 1.9) if i < 5 else (9 - i, 4.4)
+        x = .5 + col * 2.55
+        box(s, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, 2.1, 1.4, violet if i % 2 == 0 else cyan, f"{i+1}\n{stage}", 16)
+        if i < 4:
+            box(s, MSO_SHAPE.RIGHT_ARROW, x + 2.15, y + .55, .35, .3, cyan)
+        elif i == 4:
+            box(s, MSO_SHAPE.DOWN_ARROW, x + .9, y + 1.6, .3, .7, cyan)
+        elif i < 8:
+            box(s, MSO_SHAPE.LEFT_ARROW, x - .4, y + .55, .35, .3, cyan)
+    box(s, MSO_SHAPE.RECTANGLE, .5, 6.5, 12.3, .5, "151A36", f"Prepared by {author} on {date.today():%d %b %Y}", 12)
+
+    for n, (stage, questions) in enumerate(SDLC_STAGES, 1):
+        s, y = slide(f"{n}. {stage}"), 1.3
+        for q in questions:
+            lines = []
+            for para in clean(answers.get(q, "") or "-").splitlines():
+                lines += textwrap.wrap(para, 115) or [""]
+            for part in range(0, len(lines), 14):      # long answers continue on new boxes
+                chunk = lines[part:part + 14]
+                h = .5 + .23 * len(chunk)
+                if y + h > 7.3:
+                    s, y = slide(f"{n}. {stage} (continued)"), 1.3
+                if y > 1.3:
+                    box(s, MSO_SHAPE.DOWN_ARROW, 6.5, y - .27, .3, .23, cyan)
+                head = q if part == 0 else f"{q} (continued)"
+                b = box(s, MSO_SHAPE.ROUNDED_RECTANGLE, .8, y, 11.7, h, "151A36", "\n".join([head] + chunk), 12)
+                b.adjustments[0] = .08
+                b.text_frame.paragraphs[0].font.bold = True
+                b.text_frame.paragraphs[0].font.color.rgb = RGBColor.from_string("22D3EE")
+                y += h + .3
+    out = io.BytesIO()
+    prs.save(out)
+    return out.getvalue()
+
+def page_sdlc():
+    page_header("SDLC Documentation 🧬")
+    if user_role() != "automation engineer":
+        st.error("This page is for Automation Engineers only."); return
+    docs = _rows("sdlc_docs")
+    if docs is None:
+        return
+    by_id = {d["id"]: d for d in docs}
+    new_id = st.session_state.setdefault("_sdlc_new", uuid.uuid4().hex)
+    ids = [new_id] + [i for i in by_id if i != new_id]
+    did = st.selectbox("Tool document", ids, key="sdlc_pick",
+                       format_func=lambda i: by_id[i]["tool_name"] if i in by_id else "➕ New tool document")
+    doc = by_id.get(did, {})
+    data = doc.get("data") or {}
+    if ss("_sdlc_msg"):
+        st.success(st.session_state.pop("_sdlc_msg"))
+    with st.form(f"sdlc_{did}"):
+        tool = st.text_input("Tool name *", value=doc.get("tool_name", ""), key=f"tool_{did}")
+        for tab, (stage, questions) in zip(st.tabs([f"{i}. {s}" for i, (s, _) in enumerate(SDLC_STAGES, 1)]), SDLC_STAGES):
+            with tab:
+                for q in questions:
+                    data[q] = st.text_area(q, value=data.get(q, ""), key=f"{did}_{q}", height=110)
+        if st.form_submit_button("💾 Save"):
+            if not tool.strip():
+                st.error("Enter the tool name first.")
+            else:
+                row = {"tool_name": tool.strip(), "data": data, "updated_by": ss("email", ""), "updated_at": _now()}
+                table = get_supabase().table("sdlc_docs")
+                if doc:
+                    table.update(row).eq("id", did).execute()
+                else:
+                    table.insert({"id": did, **row}).execute()
+                    st.session_state.pop("_sdlc_new", None)
+                st.session_state["_sdlc_msg"] = "Saved."
+                st.rerun()
+    if doc:
+        missing = [(s, q) for s, qs in SDLC_STAGES for q in qs if not str((doc.get("data") or {}).get(q, "")).strip()]
+        total = sum(len(qs) for _, qs in SDLC_STAGES)
+        st.progress((total - len(missing)) / total, text=f"{total - len(missing)} of {total} questions answered (saved)")
+        if missing:
+            st.info("Answer and save all questions to unlock the PowerPoint. Still open in: "
+                    + ", ".join(dict.fromkeys(s for s, _ in missing)))
+        else:
+            st.download_button("⬇️ Download SDLC flowchart (PPT)",
+                               build_sdlc_ppt(doc["tool_name"], doc["data"], doc.get("updated_by", "")),
+                               file_name=re.sub(r"\W+", "_", doc["tool_name"]) + "_SDLC.pptx",
+                               mime="application/vnd.openxmlformats-officedocument.presentationml.presentation")
+
 def main():
     st.set_page_config(page_title=APP_NAME, page_icon="⚡", layout="wide",
                        initial_sidebar_state="expanded")
@@ -5160,7 +5378,7 @@ def main():
         pages = user_pages()
         icons = {"Dashboard":"📊","Submit Idea":"💡","PL Assignment":"🧑‍💼",
                  "Feasibility":"🔍","Approval":"✅","Admin":"⚙️","OTP List":"🆔","Workflow":"🔀",
-                 "Deployed Tools":"🛠️"}
+                 "Deployed Tools":"🛠️","Support Tickets":"🎫","SDLC":"🧬"}
         nav = st.radio("Navigation",
                        [f"{icons.get(p,'')} {p}" for p in pages],
                        label_visibility="collapsed")
@@ -5228,6 +5446,8 @@ def main():
     elif current_page == "Workflow":      page_workflow()
     elif current_page == "Deployed Tools":page_deployed_tools()
     elif current_page == "Admin":         page_admin()
+    elif current_page == "Support Tickets": page_tickets()
+    elif current_page == "SDLC":          page_sdlc()
 
 if __name__ == "__main__":
     main()
