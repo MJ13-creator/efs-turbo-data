@@ -569,12 +569,13 @@ BRAND_CSS = """
 @media (prefers-reduced-motion:reduce){.sct-brand::after{animation:none;}}
 .sct-brand .sct-logo{display:inline-block;background:#ffffff;border-radius:8px;padding:4px 10px;margin-bottom:10px;}
 .sct-brand .sct-logo img{display:block;height:34px;object-fit:contain;}
-.sct-brand div.sct-over{color:#FFB000 !important;font-size:13px;font-weight:700;font-style:italic;}
+.sct-brand div.sct-over{color:#FFB000 !important;font-size:clamp(22px,2.4vw,32px);font-weight:700;font-style:italic;}
 .sct-brand div.sct-name{color:#ffffff !important;font-size:clamp(22px,2.4vw,32px);font-weight:800;font-style:italic;
   line-height:1.15;text-shadow:0 0 18px rgba(0,174,239,.65);}
 .sct-brand div.sct-tag{color:#b8c7e6 !important;font-size:11px;margin-top:4px;}
 .sct-brand.sct-compact{padding:12px 8px 15px;}
 .sct-brand.sct-compact .sct-logo img{height:26px;}
+.sct-brand.sct-compact div.sct-over{font-size:19px;}
 .sct-brand.sct-compact div.sct-name{font-size:19px;}
 .sct-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:6px;}
 .sct-pill{background:#101c4a;color:#ffffff;border-radius:20px;padding:6px 16px;font-size:12px;
@@ -3461,7 +3462,7 @@ html,body{background:#070b14;color:#e2e8f0;font-family:'Inter',sans-serif;min-he
     <line x1="472" y1="70" x2="472" y2="226" stroke="rgba(0,212,255,.18)" stroke-width="3"/>
     <!-- Labels -->
     <text x="530" y="124" text-anchor="middle" font-family="Space Grotesk"
-          font-size="13" font-weight="800" fill="#00D4FF">Super Charged</text>
+          font-size="19" font-weight="800" fill="#00D4FF">Super Charged</text>
     <text x="530" y="144" text-anchor="middle" font-family="Space Grotesk"
           font-size="19" font-weight="800" fill="#00D4FF">Turbodrive</text>
     <text x="530" y="162" text-anchor="middle" font-family="Inter"
@@ -4349,7 +4350,7 @@ html,body{background:#070b14;color:#e2e8f0;font-family:'Inter',sans-serif;min-he
     <line x1="472" y1="70" x2="472" y2="226" stroke="rgba(0,212,255,.18)" stroke-width="3"/>
     <!-- Labels -->
     <text x="530" y="124" text-anchor="middle" font-family="Space Grotesk"
-          font-size="13" font-weight="800" fill="#00D4FF">Super Charged</text>
+          font-size="19" font-weight="800" fill="#00D4FF">Super Charged</text>
     <text x="530" y="144" text-anchor="middle" font-family="Space Grotesk"
           font-size="19" font-weight="800" fill="#00D4FF">Turbodrive</text>
     <text x="530" y="162" text-anchor="middle" font-family="Inter"
